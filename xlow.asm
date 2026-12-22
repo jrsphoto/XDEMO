@@ -12,9 +12,12 @@
 	defc	XDATA_L    = XOS_BASE + $0B	; XM_XDATA low byte
 	defc	DATA_H     = XOS_BASE + $14	; XM_DATA high byte
 	defc	DATA_L     = XOS_BASE + $15	; XM_DATA low byte
+	defc	DATA_2_H   = XOS_BASE + $16 ; XM_DATA high byte
+	defc	DATA_2_L   = XOS_BASE + $17 ; XM_DATA low byte
 
 	PUBLIC	_xr_write_words
 	PUBLIC	_xm_write_words
+	PUBLIC	_xm_write_long_words
 	PUBLIC	_hb_cist
 	PUBLIC	_hb_cin
 	PUBLIC	_hb_ciodev
@@ -71,6 +74,28 @@ xmw_loop:
 	inc	hl
 	dec	bc
 	jr	xmw_loop
+
+; void xm_write_long_words(const uint16_t *src, uint16_t count) __smallc
+_xm_write_long_words:
+	call    getargs
+xmwl_loop:
+	ld	a,b
+	or	c
+	ret	z
+	ld	a,(hl)
+	out	(DATA_H),a
+	inc	hl
+	ld	a,(hl)
+	out	(DATA_L),a
+	inc	hl
+	ld	a,(hl)
+	out	(DATA_2_H),a
+	inc	hl
+	ld	a,(hl)
+	out	(DATA_2_L),a
+	inc	hl
+	dec	bc
+	jr	xmwl_loop
 
 ; HBIOS is called with RST 08, function in B, unit in C.
 ; IX and IY are saved because the C library may rely on them.

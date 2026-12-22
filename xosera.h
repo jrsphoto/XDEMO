@@ -170,6 +170,8 @@ __sfr __at (XOS_BASE + 0x1F) XM_FEATURE_L;
 extern void xr_write_words(const uint16_t *src, uint16_t count) __smallc;
 /* Write count words from src to XM_DATA (VRAM, steps by XM_WR_INCR). */
 extern void xm_write_words(const uint16_t *src, uint16_t count) __smallc;
+/* Write count long words from src to XM_DATA/XM_DATA2 (VRAM, steps by XM_WR_INCR). */
+extern void xm_write_long_words(const uint16_t *src, uint16_t count) __smallc;
 /* RomWBW HBIOS calls. Units are HBIOS character or video unit numbers. */
 extern uint8_t hb_cist(uint8_t unit) __z88dk_fastcall;    /* chars waiting */
 extern uint8_t hb_cin(uint8_t unit) __z88dk_fastcall;     /* read a char   */

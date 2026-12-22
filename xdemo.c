@@ -928,9 +928,6 @@ static void plasma_draw(uint16_t base)
  * it is read and you watch it paint in. PARROT.RAW is Xark's test picture
  * from the Xosera repository, 320 x 240 in his RG8B4 layout.
  *
- * The write address is set again for every record. Nothing should touch the
- * card while the disk is being read, but if the console is on the screen,
- * RomWBW might, and then a single lost address would skew the rest.
  */
 #define PIC_STRIDE 240              /* 160 words of A then 80 of B, a line */
 #define PIC_B_BASE 160              /* where the blue starts on each line   */
@@ -997,13 +994,12 @@ static uint8_t pic_load(uint16_t recs)
 
     blit_done();
     XM_SET(XM_WR_INCR, 1);
+    vaddr(0);
+    bdos(CPM_SDMA, (int)dma);
     for (rec = 0; rec < recs; rec++) {
-        bdos(CPM_SDMA, (int)dma);
-        if ((bdos(CPM_READ, (int)fcb) & 0xFF) != 0)
+        if ((bdos(CPM_READ, (int)fcb) & 0xFF) != 0) /* Each read is 128 bytes. */
             return 0;               /* short file: show what arrived */
-        vaddr(rec * 64);
-        for (i = 0; i < 128; i += 2)
-            VPUT(((uint16_t)dma[i] << 8) | dma[i + 1]);
+        xm_write_long_words((const uint16_t *) dma, 32);
     }
     return 1;
 }
