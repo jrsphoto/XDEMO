@@ -191,10 +191,13 @@ static void vfill(uint16_t dst, uint16_t words_m1, uint16_t lines_m1,
 }
 
 /*
- * Optimizations for the rectangle draw part of the demo. Setup
- * blitter registers that done change only once. Then, in draw
- * loop, change only those registers that need to be changed,
- * and SHIFT because of auto-increment.
+ * The rectangles in part 7 set the blitter up in two halves, to keep the work
+ * the Z180 does for each one down. vfill_rect_setup() writes the four
+ * registers that are the same for every rectangle (CTRL, ANDC, XOR and MOD_S)
+ * once. vfill_rect() then writes only the six that change. SHIFT is the same
+ * for every rectangle as well, but it sits in the middle of the run of six,
+ * and the card steps from one register to the next on its own, so it is
+ * written on the way past.
  */
 
 static void vfill_rect_setup(void)
@@ -2211,7 +2214,7 @@ static uint8_t part_blitter(void)
     XR_NEXT(0x45C); XR_NEXT(0x88E); XR_NEXT(0xCDF);
     pa_set(GFX_BITMAP | GFX_4BPP | GFX_H2 | GFX_V2, 0, BUF0, 80);
 
-    cap_step("Rectangles filled by the blitter. The Z180 only sets 6 (of 10) registers for each.");
+    cap_step("Rectangles filled by the blitter. The Z180 sets only 6 of its 10 registers.");
     uint16_t count = 0;
     uint16_t t0 = xm_timer();
     vfill_rect_setup();
